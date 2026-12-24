@@ -2,16 +2,29 @@
 
 [![CI](https://github.com/spongebobDG/dobot-vision-sorter/actions/workflows/ci.yml/badge.svg)](https://github.com/spongebobDG/dobot-vision-sorter/actions/workflows/ci.yml)
 
-YOLOv8 인스턴스 세그멘테이션과 카메라-로봇 좌표 보정을 이용해 정상/불량 블록을 분류하고 Dobot으로 자동 배치하는 비전 기반 로봇 시스템입니다.
+카메라로 정상·불량 블록을 구분하고, 로봇 팔이 집어서 종류별로 옮기는 비전 선별 시스템입니다. 블록 사진을 한 장씩 직접 촬영해 데이터셋을 만들고 YOLOv8 분할 모델을 학습했습니다.
 
-> Portfolio release v1.0 · 실제 장비 데모, 재현 가능한 코드 구조, 안전 가드 및 CI 검증 완료
+> A vision-guided pick-and-place system that detects normal and defective blocks with YOLOv8 segmentation and sorts them with a Dobot Magician Lite.
+
+[![Dobot 블록 선별 동작](assets/demo.gif)](assets/demo.mp4)
+
+3.5배속 미리보기입니다. 누르면 원속도 영상(64.7초)이 열립니다.
 
 | 구분 | 내용 |
 |---|---|
 | 구성 | 개인 프로젝트 |
 | 실기기 | Dobot Magician Lite, 고정 카메라, 공압 그리퍼 |
-| 대표 증거 | 64.7초 pick-and-place 영상, 단위 테스트 12개, GitHub Actions |
-| 포트폴리오 | [ROBOTIS 지원 포트폴리오 요약](https://github.com/spongebobDG/robotics-software-portfolio/blob/main/projects/dobot-vision-sorter.md) |
+| 데이터 | 직접 촬영한 이미지 50장, 블록 276개 |
+| 결과 | 실기기 선별 영상 64.7초, 단위 테스트 12개 |
+| 미측정 | 새 데이터 기준 검출 정확도, 반복 배치 성공률 |
+
+## 직접 한 일
+
+- **데이터 제작**: Dobot 작업 영역에 블록을 놓고 한 장씩 촬영한 뒤 Roboflow에서 정상·불량으로 라벨링했습니다. 이미지 50장에 블록 276개(정상 135개, 불량 141개)입니다.
+- **모델 학습**: 만든 데이터로 YOLOv8 분할 모델을 학습했습니다.
+- **좌표 보정**: 카메라 화면의 위치를 로봇 좌표로 바꾸는 보정값을 구했습니다.
+- **실기기 시험**: Dobot Magician Lite에서 집기와 놓기를 반복 시험했습니다.
+- **결함 점검**: 첫 버전에서 학습·검증 이미지 중복 등 문제 7개를 찾아 고쳤습니다.
 
 ## At a glance
 
@@ -26,11 +39,7 @@ YOLOv8 인스턴스 세그멘테이션과 카메라-로봇 좌표 보정을 이�
 
 ## Demo
 
-<a href="assets/demo.mp4">
-  <img src="assets/demo-poster.jpg" alt="Dobot Magician Lite sorting colored blocks" width="360">
-</a>
-
-대표 이미지를 누르면 64초 분량의 [실제 장비 동작 영상](assets/demo.mp4)이 열립니다. 영상은 Dobot Magician Lite, 고정 카메라, 작업 영역의 블록과 클래스별 분류함으로 구성된 프로토타입 환경을 보여줍니다.
+[원속도 영상(64.7초)](assets/demo.mp4)은 Dobot Magician Lite, 고정 카메라, 작업 영역의 블록과 클래스별 분류함으로 구성된 프로토타입 환경을 보여줍니다.
 
 현재 영상은 물리 시스템의 동작 증거이며, 모델 정확도나 배치 정밀도를 입증하는 정량 실험은 아닙니다. 성능 수치의 측정 범위와 추가 자료 기준은 [assets/README.md](assets/README.md)에 구분해 두었습니다.
 
@@ -174,10 +183,10 @@ python scripts/run_sorter.py --config configs/local.yaml
 
 이 코드는 연구·교육용 프로토타입입니다. 실제 로봇 실행 전 저속 모드, 물리적 비상정지, 충돌 없는 작업 영역, 수동 복구 절차를 준비하고 로봇 주변을 비워야 합니다. 설정값을 검증하지 않은 상태에서 무인으로 실행하지 마세요.
 
-## ROBOTIS 직무 연결
+## Dataset
 
-카메라 좌표를 로봇 좌표로 변환하는 것보다 중요한 것은 그 변환을 신뢰할 수 있는지 확인하는 일이었습니다. 보정 기준 미달과 작업영역 밖 목표를 실행 전에 거부한 경험을 바탕으로, 휴머노이드에서도 센서 입력과 액추에이터 명령 사이의 인터페이스를 검증하고 실패 시 안전한 상태를 유지하겠습니다.
+블록 사진을 직접 촬영하고 Roboflow에서 라벨링한 데이터셋입니다. [CubeScratch](https://universe.roboflow.com/illusions-workspace/cubescratch)로 공개했으며 라이선스는 CC BY 4.0입니다. 수집 기준과 알려진 중복 문제는 [docs/DATASET.md](docs/DATASET.md)에 있습니다.
 
-## Dataset attribution
+---
 
-프로토타입 데이터는 Roboflow의 [CubeScratch dataset](https://universe.roboflow.com/illusions-workspace/cubescratch)을 YOLOv8 형식으로 사용했으며 데이터셋 표기 라이선스는 CC BY 4.0입니다. 새 벤치마크 데이터의 출처와 촬영 조건은 최종 실험 시 별도로 기록합니다.
+전체 포트폴리오: [Robotics Software Portfolio](https://github.com/spongebobDG/robotics-software-portfolio)

@@ -1,5 +1,9 @@
 # Dataset protocol
 
+## Source
+
+Dobot 작업 영역의 블록을 한 장씩 직접 촬영하고 Roboflow에서 라벨링했습니다. [CubeScratch](https://universe.roboflow.com/illusions-workspace/cubescratch)로 공개했으며 라이선스는 CC BY 4.0입니다.
+
 ## Prototype audit
 
 기존 프로토타입 자료를 감사한 결과는 다음과 같습니다.
@@ -9,7 +13,7 @@
 - 검증 이미지 10장이 학습 폴더에도 byte-identical 상태로 존재
 - 약 2분 46초 동안 같은 배경과 조명에서 촬영
 
-따라서 기존 검증 점수는 최종 포트폴리오 성능으로 사용하지 않습니다.
+따라서 기존 검증 점수는 최종 성능으로 사용하지 않습니다.
 
 ## Recommended collection
 
